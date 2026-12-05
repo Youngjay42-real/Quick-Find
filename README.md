@@ -1,7 +1,7 @@
 # QuickFind
 
 [![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.com/invite/sMC9cV9nfU)
-[![GitHub downloads](https://img.shields.io/github/downloads/Youngjay42-real/Quick-Find/total?label=downloads&logo=github)](https://github.com/Youngjay42-real/Quick-Find/releases)
+[![Linux package downloads](https://img.shields.io/github/downloads/Youngjay42-real/Quick-Find/quickfind-1.0.0-linux-x86_64.tar.gz?label=downloads&logo=github)](https://github.com/Youngjay42-real/Quick-Find/releases)
 [![GitHub stars](https://img.shields.io/github/stars/Youngjay42-real/Quick-Find?style=flat&logo=github)](https://github.com/Youngjay42-real/Quick-Find/stargazers)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
