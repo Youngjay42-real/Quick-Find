@@ -1,0 +1,37 @@
+# Rust
+/target/
+**/target/
+Cargo.lock.bak
+
+# Editor / IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Cursor / Claude local
+.cursor/
+.claude/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Build / package artifacts
+/dist/
+/release/
+*.tar.gz
+*.zip
+*.deb
+*.rpm
+*.AppImage
+
+# Local env / secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Logs
+*.log

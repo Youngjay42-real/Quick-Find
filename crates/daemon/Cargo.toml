@@ -1,0 +1,17 @@
+[package]
+name = "quickfindd"
+version = "1.0.0"
+edition = "2021"
+license = "MIT"
+
+[[bin]]
+name = "quickfindd"
+path = "src/main.rs"
+
+[dependencies]
+quickfind-core = { path = "../core" }
+serde_json = "1"
+log = { version = "0.4", features = ["std"] }
+libc = "0.2"
+notify = "6.1"
+ctrlc = "3.4"

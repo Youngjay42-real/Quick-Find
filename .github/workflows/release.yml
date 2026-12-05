@@ -1,0 +1,106 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Package source tarball
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          NAME="quickfind-${VERSION}-src"
+          mkdir -p dist
+          tar --exclude='.git' --exclude='target' --exclude='dist' \
+            --exclude='.cursor' --exclude='.claude' \
+            -czf "dist/${NAME}.tar.gz" \
+            --transform "s,^,${NAME}/," \
+            .
+          (cd dist && sha256sum "${NAME}.tar.gz" > "${NAME}.tar.gz.sha256")
+
+      - name: Upload source artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: source
+          path: dist/*
+
+  build-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config libgtk-3-dev \
+            libsqlite3-dev libgtk-layer-shell-dev
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Build release binaries
+        run: |
+          cargo build --release --manifest-path crates/ui/Cargo.toml
+          cargo build --release --manifest-path crates/daemon/Cargo.toml
+
+      - name: Stage binaries
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          NAME="quickfind-${VERSION}-linux-x86_64"
+          mkdir -p "dist/${NAME}/bin"
+          install -m 755 target/release/quickfind "dist/${NAME}/bin/quickfind-ui" \
+            || install -m 755 crates/ui/target/release/quickfind "dist/${NAME}/bin/quickfind-ui"
+          install -m 755 target/release/quickfindd "dist/${NAME}/bin/quickfindd" \
+            || install -m 755 crates/daemon/target/release/quickfindd "dist/${NAME}/bin/quickfindd"
+          cat >"dist/${NAME}/bin/quickfind" <<'EOF'
+          #!/bin/sh
+          DIR=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
+          case "$1" in
+            daemon|status|reindex|stop|bench|integrate|unintegrate)
+              exec "$DIR/quickfindd" "$@" ;;
+            settings)
+              exec "$DIR/quickfind-ui" settings ;;
+            *)
+              exec "$DIR/quickfind-ui" "$@" ;;
+          esac
+          EOF
+          chmod 755 "dist/${NAME}/bin/quickfind"
+          cp LICENSE README.md CHANGELOG.md install.sh uninstall.sh "dist/${NAME}/"
+          chmod +x "dist/${NAME}/install.sh" "dist/${NAME}/uninstall.sh"
+          (cd dist && tar -czf "${NAME}.tar.gz" "$NAME" && sha256sum "${NAME}.tar.gz" > "${NAME}.tar.gz.sha256")
+
+      - name: Upload binary artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-x86_64
+          path: dist/*.tar.gz*
+
+  publish:
+    needs: [source, build-linux]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Collect assets
+        run: |
+          mkdir -p release-assets
+          find artifacts -type f \( -name '*.tar.gz' -o -name '*.sha256' \) -exec cp {} release-assets/ \;
+          ls -la release-assets
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          body_path: CHANGELOG.md
+          files: release-assets/*

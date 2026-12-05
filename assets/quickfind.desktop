@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=QuickFind
+Comment=Search files and applications
+Exec=@HOME@/.local/bin/quickfind toggle
+Icon=@HOME@/.local/share/quickfind/quickfind.svg
+Terminal=false
+Type=Application
+Categories=Utility;
+StartupNotify=false

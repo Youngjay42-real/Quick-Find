@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=QuickFind Daemon
+Comment=QuickFind background indexer
+Exec=@HOME@/.local/bin/quickfindd
+Hidden=false
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

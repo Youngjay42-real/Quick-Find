@@ -1,0 +1,25 @@
+[package]
+name = "quickfind-ui"
+version = "1.0.0"
+edition = "2021"
+license = "MIT"
+
+[[bin]]
+name = "quickfind"
+path = "src/main.rs"
+
+[features]
+default = ["layer-shell"]
+# Overlay positioning on wlroots compositors (Hyprland, Sway, …).
+# Disable with: cargo build --no-default-features
+layer-shell = ["dep:gtk-layer-shell"]
+
+[dependencies]
+quickfind-core = { path = "../core" }
+gtk = { version = "0.18", features = ["v3_24"] }
+gio = { version = "0.18", features = ["v2_66"] }
+gdk = { version = "0.18", features = ["v3_24"] }
+glib = "0.18"
+pango = "0.18"
+cairo-rs = "0.18"
+gtk-layer-shell = { version = "0.8", features = ["v0_6"], optional = true }

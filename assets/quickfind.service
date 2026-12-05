@@ -1,0 +1,14 @@
+[Unit]
+Description=QuickFind daemon
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=@HOME@/.local/bin/quickfindd
+Restart=on-failure
+RestartSec=2
+Nice=10
+
+[Install]
+WantedBy=default.target

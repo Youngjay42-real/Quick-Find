@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="QuickFind">
+  <g fill="none" stroke="#3D8BFF" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="52" cy="52" r="28"/>
+    <path d="M74 74 L98 98"/>
+  </g>
+</svg>
