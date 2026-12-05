@@ -1,10 +1,11 @@
 # QuickFind
 
 [![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.com/invite/sMC9cV9nfU)
+[![GitHub downloads](https://img.shields.io/github/downloads/Youngjay42-real/Quick-Find/total?label=downloads&logo=github)](https://github.com/Youngjay42-real/Quick-Find/releases)
 [![GitHub stars](https://img.shields.io/github/stars/Youngjay42-real/Quick-Find?style=flat&logo=github)](https://github.com/Youngjay42-real/Quick-Find/stargazers)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-**[Join the Discord](https://discord.com/invite/sMC9cV9nfU)**
+**[Download QuickFind](https://github.com/Youngjay42-real/Quick-Find/releases/latest)** · **[Join the Discord](https://discord.com/invite/sMC9cV9nfU)**
 
 QuickFind is a fast desktop search launcher for Linux. A lightweight GTK3 panel
 lets you find files and applications; a background daemon keeps a SQLite index
@@ -26,6 +27,22 @@ The UI process exits when you close the panel; the daemon keeps running so the
 next toggle is instant.
 
 ## Install
+
+### Easy install (Linux x86_64)
+
+Download `quickfind-1.0.0-linux-x86_64.tar.gz` from the
+[latest release](https://github.com/Youngjay42-real/Quick-Find/releases/latest), then run:
+
+```bash
+tar -xzf quickfind-1.0.0-linux-x86_64.tar.gz
+cd quickfind-1.0.0-linux-x86_64
+./install.sh
+```
+
+The release includes prebuilt binaries, so Rust and development headers are not
+required. The SHA-256 file beside the archive can be used to verify the download.
+
+### Build from source
 
 From a clone of this repository:
 

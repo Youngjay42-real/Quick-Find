@@ -33,7 +33,7 @@ jobs:
           path: dist/*
 
   build-linux:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
 
@@ -47,7 +47,7 @@ jobs:
 
       - name: Build release binaries
         run: |
-          cargo build --release --manifest-path crates/ui/Cargo.toml
+          cargo build --release --no-default-features --manifest-path crates/ui/Cargo.toml
           cargo build --release --manifest-path crates/daemon/Cargo.toml
 
       - name: Stage binaries
@@ -73,6 +73,7 @@ jobs:
           EOF
           chmod 755 "dist/${NAME}/bin/quickfind"
           cp LICENSE README.md CHANGELOG.md install.sh uninstall.sh "dist/${NAME}/"
+          cp -R assets "dist/${NAME}/assets"
           chmod +x "dist/${NAME}/install.sh" "dist/${NAME}/uninstall.sh"
           (cd dist && tar -czf "${NAME}.tar.gz" "$NAME" && sha256sum "${NAME}.tar.gz" > "${NAME}.tar.gz.sha256")
 

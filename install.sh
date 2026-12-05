@@ -14,6 +14,7 @@ Usage: ./install.sh [--install-deps] [--with-layer-shell|--without-layer-shell]
   --with-layer-shell     Require gtk-layer-shell (Hyprland/Sway overlay). Default when present.
   --without-layer-shell  Build without gtk-layer-shell (works on any GTK3 desktop).
 
+Release archives use bundled binaries and do not require Rust or build dependencies.
 Supported package managers: apt, dnf, yum, zypper, pacman, xbps-install, apk.
 EOF
 }
@@ -256,37 +257,46 @@ install_file_from_template() {
   sed "s|@HOME@|$HOME|g" "$src" >"$dest"
 }
 
-FAMILY="$(detect_family)"
-WANT_LAYER="$(resolve_layer_shell)"
+PREBUILT_UI="$SCRIPT_DIR/bin/quickfind-ui"
+PREBUILT_DAEMON="$SCRIPT_DIR/bin/quickfindd"
 
-if [[ "$INSTALL_DEPS" == true ]]; then
-  install_deps_for_family "$FAMILY" "$WANT_LAYER"
-  # Re-resolve after optional layer package install.
-  if [[ "$WITH_LAYER_SHELL" == auto ]]; then
-    WANT_LAYER="$(resolve_layer_shell)"
-  fi
-fi
-
-check_dependencies "$FAMILY" "$WANT_LAYER"
-
-echo "Building release binaries (family=$FAMILY, layer-shell=$WANT_LAYER)..."
-UI_FEATURES=(--manifest-path "$SCRIPT_DIR/crates/ui/Cargo.toml" --release)
-if [[ "$WANT_LAYER" == yes ]]; then
-  cargo build "${UI_FEATURES[@]}"
+if [[ -x "$PREBUILT_UI" && -x "$PREBUILT_DAEMON" ]]; then
+  echo "Using bundled QuickFind binaries."
+  UI_SRC="$PREBUILT_UI"
+  DAEMON_SRC="$PREBUILT_DAEMON"
 else
-  cargo build "${UI_FEATURES[@]}" --no-default-features
-fi
-cargo build --release --manifest-path "$SCRIPT_DIR/crates/daemon/Cargo.toml"
+  FAMILY="$(detect_family)"
+  WANT_LAYER="$(resolve_layer_shell)"
 
-UI_SRC=""
-DAEMON_SRC=""
-if ! UI_SRC="$(find_ui_binary)"; then
-  echo "Error: could not find built quickfind UI binary in target/release/." >&2
-  exit 1
-fi
-if ! DAEMON_SRC="$(find_daemon_binary)"; then
-  echo "Error: could not find built quickfindd binary in target/release/." >&2
-  exit 1
+  if [[ "$INSTALL_DEPS" == true ]]; then
+    install_deps_for_family "$FAMILY" "$WANT_LAYER"
+    # Re-resolve after optional layer package install.
+    if [[ "$WITH_LAYER_SHELL" == auto ]]; then
+      WANT_LAYER="$(resolve_layer_shell)"
+    fi
+  fi
+
+  check_dependencies "$FAMILY" "$WANT_LAYER"
+
+  echo "Building release binaries (family=$FAMILY, layer-shell=$WANT_LAYER)..."
+  UI_FEATURES=(--manifest-path "$SCRIPT_DIR/crates/ui/Cargo.toml" --release)
+  if [[ "$WANT_LAYER" == yes ]]; then
+    cargo build "${UI_FEATURES[@]}"
+  else
+    cargo build "${UI_FEATURES[@]}" --no-default-features
+  fi
+  cargo build --release --manifest-path "$SCRIPT_DIR/crates/daemon/Cargo.toml"
+
+  UI_SRC=""
+  DAEMON_SRC=""
+  if ! UI_SRC="$(find_ui_binary)"; then
+    echo "Error: could not find built quickfind UI binary in target/release/." >&2
+    exit 1
+  fi
+  if ! DAEMON_SRC="$(find_daemon_binary)"; then
+    echo "Error: could not find built quickfindd binary in target/release/." >&2
+    exit 1
+  fi
 fi
 
 BIN_DIR="$HOME/.local/bin"
